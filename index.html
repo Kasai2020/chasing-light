@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Chasing light</title>
+<meta name="claude:search" content="An interactive explainer of Einstein's theory of relativity, special and general, told in fourteen short hands-on chapters with real-time 3D scenes. You speed up light clocks, squeeze a train into a tunnel, drive through a relativistic town, throw planets, line up an Einstein ring, turn off GPS corrections and fall into a black hole. Glowing single-colour rooms and deep space. Also: physics playground, time dilation simulator, spacetime lesson.">
+<meta name="description" content="Einstein’s relativity in fourteen short hands-on chapters. Race light, bend spacetime and fall into a black hole.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Chasing light">
+<meta property="og:description" content="Einstein’s relativity in fourteen short hands-on chapters. Race light, bend spacetime and fall into a black hole.">
+<meta property="og:url" content="https://kasai2020.github.io/chasing-light/">
+<meta property="og:image" content="https://kasai2020.github.io/chasing-light/preview.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..900&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&display=swap">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<canvas id="gl" aria-hidden="true"></canvas>
+<a class="skip" href="#light">Skip to the first chapter</a>
+
+<header id="bar">
+  <a class="mark" href="#top">Chasing light</a>
+  <div id="spec" aria-hidden="true"><i id="here"></i></div>
+  <output id="hud" title="Your scrolling speed, on a page where light does 3,000 pixels a second"></output>
+  <button id="snd" type="button" aria-pressed="false" aria-label="Sound"><span>Sound off</span><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 19V5L7.5 9.5z" fill="currentColor"/><path class="on" d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.2a8.2 8.2 0 0 1 0 11.6"/><path class="off" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button>
+  <button id="menuBtn" type="button" aria-expanded="false" aria-controls="menu">Chapters</button>
+</header>
+<nav id="menu" aria-label="Chapters" hidden></nav>
+
+<main>
+
+<section id="top" class="hero" data-scene="hero">
+  <div class="stage">
+    <div class="herotext">
+      <h1><span id="title">Chasing light</span></h1>
+      <p>At sixteen, Albert Einstein wondered what he would see if he raced alongside a beam of light. Answering that took him ten years, and it ended the idea that time is the same for everyone.</p>
+      <div class="go">
+        <button id="chase" type="button" class="cta">Hold to speed up</button>
+        <p class="speed"><b id="heroSpeed">0%</b> <span>of light speed</span></p>
+      </div>
+      <p class="hint" id="heroHint">This is how starlight really would crowd ahead and change colour at this speed. Scroll down to find out why.</p>
+    </div>
+  </div>
+</section>
+
+<section id="light" class="ch" data-scene="light" data-name="Light never hurries">
+  <div class="stage"></div>
+  <div class="steps">
+    <div class="step">
+      <h2>Light never hurries</h2>
+      <p>Throw a ball forward from a moving truck and the two speeds add up. The truck’s ball easily beats one thrown from the roadside.</p>
+      <p>Now swap the balls for flashes of light.</p>
+      <div class="ask" data-right="2">
+        <p class="q">The truck is doing half the speed of light. Whose flash arrives first?</p>
+        <button type="button">The truck’s</button><button type="button">The roadside lamp’s</button><button type="button">It’s a tie</button>
+        <p class="say" hidden>It’s a tie. The truck’s speed gives its flash no head start at all.</p>
+      </div>
+    </div>
+    <div class="step">
+      <h3>Try to break the tie</h3>
+      <p>Set the truck to any speed you like and fire. The two flashes leave together and stay together.</p>
+      <p>Light covers 299,792 kilometres every second, enough to circle the Earth seven times. Everyone who measures it gets that same number, however fast they or the lamp are moving.</p>
+    </div>
+    <div class="step">
+      <h3>That should bother you</h3>
+      <p>In 1964, physicists at CERN tested this with particles moving at 99.975% of light speed. The particles gave off light. It didn’t travel at nearly double light speed. It travelled at light speed.</p>
+      <p>Speed is just distance divided by time. If two people moving differently both get the same speed for the same flash, they can’t agree on the distance and the time as well.</p>
+      <p class="punch">Something we all thought was solid has to give.</p>
+    </div>
+  </div>
+</section>
+
+<section id="time" class="ch" data-scene="clock" data-name="Moving clocks run slow">
+  <div class="stage"></div>
+  <div class="steps">
+    <div class="step">
+      <h2>Moving clocks run slow</h2>
+      <p>Here is the simplest clock there is: two mirrors, with one pulse of light bouncing between them. Each round trip is one tick.</p>
+      <p>One clock stays put. Its twin is on the move. Drag the speed up and count the ticks.</p>
+    </div>
+    <div class="step">
+      <h3>The longer path is the whole secret</h3>
+      <p>The moving clock carries its mirrors along, so from where you stand its light has to travel a longer, slanted path. Light won’t hurry to make up for it, so every tick takes longer.</p>
+      <p class="eq" id="clockEq"></p>
+      <details><summary>Show the maths</summary>
+        <p>The three sides make a right-angled triangle. In the time <i>t</i> you see pass, the light covers <i>ct</i> and the clock covers <i>vt</i>. On board, only time <i>τ</i> passes and the light just goes straight up, covering <i>cτ</i>.</p>
+        <p class="m">(<i>ct</i>)² = (<i>cτ</i>)² + (<i>vt</i>)²</p>
+        <p class="m"><i>t</i> = <i>τ</i> / √(1 − <i>v</i>²/<i>c</i>²)</p>
+        <p>That square root, turned upside down, is called gamma, <i>γ</i>. It turns up all over this page.</p>
+      </details>
+    </div>
+    <div class="step">
+      <h3>It isn’t the clock. It’s time.</h3>
+      <p>Every other clock on board slows down too. If one didn’t, the riders could tell they were moving, and nobody ever can. So hearts beat slower, coffee cools slower and birthdays come later, all in the same proportion.</p>
+      <p>The riders notice nothing. From their seats, they are still and it’s <em>your</em> clock that runs slow. You’re both right, and a couple of chapters from now you’ll see how.</p>
+      <p class="proof"><b>Checked in real life.</b> In 1971 a physicist and an astronomer flew atomic clocks around the world on ordinary passenger jets, once in each direction. One trip lost time and the other gained it, because height and the Earth’s spin count too. Both came out billionths of a second different, as Einstein’s theory predicts.</p>
+    </div>
+  </div>
+</section>
+
+<section id="budget" class="ch" data-scene="budget" data-name="Your speed budget">
+  <div class="stage"></div>
+  <div class="steps">
+    <div class="step">
+      <h2>You are already moving at light speed</h2>
+      <p>Just not through space.</p>
+      <p>Here is another way to picture what you just saw. Everything moves through spacetime at one fixed speed: the speed of light. When you sit still, you spend all of it moving through time.</p>
+      <p>Turn the dial. Whatever speed you spend on space is taken out of your speed through time. That’s how someone watching you would score it; by your own watch, time always runs normally.</p>
+      <p>The two numbers don’t add up to 100%. They’re the two short sides of a triangle whose long side is always light speed.</p>
+    </div>
+    <div class="step">
+      <h3>Why nobody had noticed</h3>
+      <p>Try a jet, or the fastest spacecraft ever built. They all sit jammed against “all time”. Everything in human life happens in a sliver of that dial too thin to see.</p>
+      <p>At the other end, light spends its whole budget on space. There is nothing left over for time. You can’t get there yourself, because nothing with any mass can.</p>
+      <details><summary>Show the maths</summary>
+        <p>Take the last chapter’s triangle and divide every side by <i>t</i>.</p>
+        <p class="m"><i>c</i>² = (<i>c</i> · <i>τ</i>/<i>t</i>)² + <i>v</i>²</p>
+        <p>The first term is your speed through time, the second your speed through space. Together they always make <i>c</i>, so the hand of the dial never changes length. It’s a picture of one equation, not a map of real directions.</p>
+      </details>
+    </div>
+  </div>
+</section>
+
+<section id="now" class="ch" data-scene="now" data-name="There is no universal now">
+  <div class="stage"></div>
+  <div class="steps">
+    <div class="step">
+      <h2>There is no universal “now”</h2>
+      <p>A lamp hangs in the middle of a train carriage. It flashes, light runs to both ends, and each door opens when the light touches it. If you’re riding along, both doors open together.</p>
+      <div class="ask" data-right="1">
+        <p class="q">Someone on the platform watches the same carriage race past. For them, which door opens first?</p>
+        <button type="button">The front</button><button type="button">The back</button><button type="button">Both together</button>
+        <p class="say" hidden>The back. That door is rushing towards the flash while the front door runs away from it, and light won’t hurry for either.</p>
+      </div>
+    </div>
+    <div class="step">
+      <h3>Same flash, same doors, different order</h3>
+      <p>Switch between the two views and play it again.</p>
+      <p>Neither person is mistaken. It isn’t a trick of light taking time to reach their eyes, either; we’ve already allowed for that. Things that happen at the same time for one person really do happen at different times for another.</p>
+    </div>
+    <div class="step">
+      <h3>Speed tilts your “now”</h3>
+      <p>Stack every moment of the story into one block, early at the bottom and late at the top. For someone on the train, “now” is a flat slice through it. If the train is passing you, your “now” cuts the same block at a tilt.</p>
+      <p>Drag the speed. The doors swap order, but the flash that opened them always comes first. No tilt ever puts an effect before its cause.</p>
+      <p>It’s also how two people can each find the other’s clock running slow. They disagree about which moments to compare.</p>
+      <details><summary>Show the maths</summary>
+        <p>If two events are a distance Δ<i>x</i> apart and simultaneous for you, someone moving at speed <i>v</i> finds them separated in time by</p>
+        <p class="m">Δ<i>t</i>′ = −<i>γ</i> <i>v</i> Δ<i>x</i> / <i>c</i>²</p>
+        <p>The slice can tilt right up to the path of a light ray and never past it. That is why cause and effect are safe.</p>
+      </details>
+    </div>
+  </div>
+</section>
+
+<section id="length" class="ch" data-scene="tunnel" data-name="Moving things get shorter">
+  <div class="stage"></div>
+  <div class="steps">
+    <div class="step">
+      <h2>Moving things get shorter</h2>
+      <p>Your train is 100 metres long. The tunnel is 60 metres long, with a door at each end.</p>
+      <p>Find a speed that lets both doors shut with the whole train inside. Only its length shrinks; it stays just as tall and wide. The moving clock was thinner too, if you noticed.</p>
+    </div>
+    <div class="step">
+      <h3>Now sit in the driver’s seat</h3>
+      <p>For the driver the train is its full 100 metres, and it’s the <em>tunnel</em> that is moving. So the tunnel is the thing that shrinks. A 100-metre train can’t possibly fit in that.</p>
+      <p>But seen from beside the tunnel, it does fit. Drag <b>Time</b> slowly and see which door shuts first.</p>
+    </div>
+    <div class="step">
+      <h3>The doors never shut together</h3>
+      <p>Not for the driver. The far door shuts and opens again before the train’s nose gets there. The near door shuts later, once the tail is in. Nothing ever hits anything.</p>
+      <p>Being “inside” means both ends are in <em>at the same time</em>, and you’ve already seen that people in motion don’t agree on what that means. Length depends on “now”, and “now” depends on you.</p>
+      <p class="proof"><b>Checked in real life.</b> Particles called muons form 10 to 15 kilometres up and last around two millionths of a second. Even near light speed that’s only enough for 660 metres. They still reach the ground, and about one passes through your hand every second. We say their clocks run slow. They would say the sky is thin. Both give the same answer.</p>
+    </div>
+  </div>
+</section>
+
+<section id="see" class="ch" data-scene="town" data-name="What it would look like">
+  <div class="stage"></div>
+  <div class="steps">
+    <div class="step">
+      <h2>A town where light does 50 km/h</h2>
+      <p>So far we’ve asked what really happens. What you’d <em>see</em> is stranger still, because light also needs time to reach your eyes.</p>
+      <p>Imagine a town where light is as slow as traffic. Put your foot down.</p>
+    </div>
+    <div class="step">
+      <h3>Three things are going on</h3>
+      <p>Switch them on and off to tell them apart.</p>
+      <dl>
+        <dt>Crowding</dt><dd>Rain falling straight down seems to hit a moving car from the front. Light does the same, so even buildings you’ve passed swing back into view ahead.</dd>
+        <dt>Colour shift</dt><dd>Light waves you run into arrive bunched up and look bluer. Behind you they stretch and redden. Even the invisible glow of warm things shifts into colours you can see.</dd>
+        <dt>Searchlight</dt><dd>You meet more light each second from the front, and less from behind, like a searchlight pointing wherever you’re going.</dd>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<section id="trip" class="ch" data-scene="trip" data-name="A ticket to the future">
+  <div class="stage"></div>
+  <div class="steps">
+    <div class="step">
+      <h2>Time travel is real. It’s one-way.</h2>
+      <p>Leave Earth, go fast, come back. Less time will have passed for you than for everyone you left behind. You will have travelled into their future.</p>
+      <p>Pick somewhere to go and a speed to go at.</p>
+    </div>
+    <div class="step">
+      <h3>Two twins, one trip</h3>
+      <p>One twin stays home while the other flies out and back. Time runs upwards, and each bead is a birthday. Both start and end at the same place, but the traveller’s string has fewer beads on it.</p>
+      <p>Count the beads as they light up.</p>
+    </div>
+    <div class="step">
+      <h3>Why doesn’t it cut both ways?</h3>
+      <p>If motion is relative, couldn’t the traveller say it was Earth that flew off and came back? No, because only one of them turned around. The traveller’s path has a bend in it, and you’d feel that bend pressing you into your seat.</p>
+      <p>On a map, the straight road between two places is the shortest. In spacetime, whoever goes straight ages the <em>most</em>. Every detour means fewer birthdays.</p>
+      <p class="proof"><b>Checked in real life.</b> An astronaut who spends six months on the Space Station comes home between four and five thousandths of a second younger than if they’d stayed.</p>
+    </div>
+  </div>
+</section>
+
+<section id="energy" class="ch" data-scene="energy" data-name="Mass is energy">
+  <div class="stage"></div>
+  <div class="steps">
+    <div class="step">
+      <h2>You can’t push past light</h2>
+      <p>Hold the button and pour the same energy into both ships. The upper one obeys Isaac Newton’s older rules, where enough pushing gets you to any speed you like.</p>
+      <p>At first they’re neck and neck. Then Newton’s ship sails straight past light speed, while the real one just gets harder and harder to push.</p>
+    </div>
+    <div class="step">
+      <h3>So where does the energy go?</h3>
+      <p>It’s still in there, making the ship harder to push. Energy behaves like mass. Einstein turned that around: mass is energy, even when it’s sitting still.</p>
+      <p class="eq big"><i>E</i> = <i>mc</i>²</p>
+      <p>The <i>c</i>² is an enormous number, so there is an absurd amount of energy in very little stuff. Pick an object and turn all of it into electricity.</p>
+    </div>
+    <div class="step">
+      <h3>You’ve seen this one work</h3>
+      <p>The Sun gets four million tonnes lighter every second. That missing mass is sunlight.</p>
+      <p>It’s also what powers nuclear reactors, although each atom they split turns only about a thousandth of its mass into energy. Nothing we can build turns a whole apple into energy, which is probably just as well.</p>
+    </div>
+  </div>
+</section>
+
+<section id="falling" class="ch" data-scene="lift" data-name="Falling is floating">
+  <div class="stage"></div>
+  <div class="steps">
+    <div class="step">
+      <p class="lead">Everything so far follows from what Einstein published in 1905, when he was 26. There was one hole in it: gravity. Fixing that took another ten years.</p>
+      <h2>Are you on Earth, or in a rocket?</h2>
+      <p>You wake up in a sealed room with no windows. You let go of an apple, and it falls to the floor. Work out where you are.</p>
+    </div>
+    <div class="step">
+      <h3>There’s no way to tell</h3>
+      <p>In a rocket speeding up through empty space, the floor rushes up to meet the apple. Inside the room, it looks exactly like gravity. If the room is small, nothing you do in there can tell the two apart.</p>
+      <p>It works in reverse as well. Cut the lift cable and you float as if you were in deep space. Einstein called this the happiest thought of his life: someone who is falling doesn’t feel their own weight.</p>
+    </div>
+    <div class="step">
+      <h3>So gravity has to bend light</h3>
+      <p>A beam of light crosses the room. Slide the engine from off to full and watch where it lands. The room climbs while the light is on its way, so from inside the beam curves down.</p>
+      <p>If you can’t tell a rocket from gravity, then light must curve in gravity too. Light always takes the straightest path there is. So perhaps the path is what’s bent.</p>
+    </div>
+  </div>
+</section>
+
+<section id="curve" class="ch" data-scene="sheet" data-name="Mass bends spacetime">
+  <div class="stage"></div>
+  <div class="steps">
+    <div class="step">
+      <h2>Mass bends spacetime</h2>
+      <p>The Sun doesn’t reach out and pull on the Earth. It bends the space and time around it, and the Earth follows the straightest path through the bend.</p>
+      <p>Drag from anywhere on the grid to throw a planet. See if you can make one orbit.</p>
+    </div>
+    <div class="step">
+      <h3>The first proof was Mercury</h3>
+      <p>By Newton’s rules, a planet left to itself traces the same oval for ever. In bent spacetime, the oval slowly turns. Astronomers had known for decades that Mercury’s turns a sliver too fast, and nobody could say why.</p>
+      <p>In 1915 Einstein’s equations gave the missing amount exactly: 43 arcseconds a century, about the width of a coin seen from 100 metres away. Here the effect is hugely exaggerated so you can watch it. Turn up the star’s mass and the oval turns faster.</p>
+    </div>
+    <div class="step">
+      <h3>Why an apple falls</h3>
+      <p>The sheet only shows bent space. Planets and apples are slow compared with light, and for slow things bent <em>time</em> does nearly all the steering. Clocks run a touch slower near the ground than higher up.</p>
+      <p>Picture two wheels on an axle, rolling from left to right. Left to right is time, and one wheel is higher up than the other. The low wheel turns slower, so the axle steers towards it. That steering is what we call falling.</p>
+    </div>
+  </div>
+</section>
+
+<section id="lens" class="ch" data-scene="lens" data-name="Gravity is a lens">
+  <div class="stage"></div>
+  <div class="steps">
+    <div class="step">
+      <h2>Gravity is a lens</h2>
+      <p>There is something heavy and invisible in front of these galaxies. Drag it around. You can’t see it, but you can see what it does to the light behind it.</p>
+      <p>Line it up exactly with the bright spiral and the light comes round every side at once. That’s an Einstein ring, and telescopes have photographed many of them.</p>
+    </div>
+    <div class="step">
+      <h3>The day he became famous</h3>
+      <p>On 29 May 1919 the Moon covered the Sun, and astronomers photographed the stars around it. The starlight had passed close to the Sun, and the stars seemed to have moved, by about as much as Einstein predicted.</p>
+      <p>Drag the Sun around. Each ring marks where a star should be. The real shift was tiny: at the Sun’s edge, about the width of a coin seen from two and a half kilometres away. Slide <b>Shift shown</b> down to see it at its true size.</p>
+      <p>Within months Einstein was the most famous scientist alive.</p>
+      <p>Today astronomers use the same bending to weigh things they can’t see. It’s one of the best clues we have that most of the matter in the universe is dark.</p>
+    </div>
+  </div>
+</section>
+
+<section id="gps" class="ch" data-scene="gps" data-name="Higher clocks run faster">
+  <div class="stage"></div>
+  <div class="steps">
+    <div class="step">
+      <h2>Higher clocks run faster</h2>
+      <p>If time runs slower lower down, then your head ages faster than your feet. It’s true, and clocks have measured it over a height difference of a single millimetre.</p>
+      <p>Lift the clock into orbit. Height speeds it up, while its orbital speed slows it down. Find where the two cancel out.</p>
+    </div>
+    <div class="step">
+      <h3>Your phone has to know this</h3>
+      <p>GPS satellites work by telling the time. Your phone compares their signals to work out how far away each satellite is. Light covers 300 metres in a millionth of a second, so their clocks have to be right.</p>
+      <p>Left alone, clocks in that orbit gain 38 millionths of a second a day, so they’re built to tick slightly slow. Press <b>Einstein off</b> and watch the distances come out short.</p>
+    </div>
+  </div>
+</section>
+
+<section id="hole" class="ch" data-scene="hole" data-name="Where time runs out">
+  <div class="stage"></div>
+  <div class="steps">
+    <div class="step">
+      <h2>Where time runs out</h2>
+      <p>Pack enough mass into a small enough space and the bend becomes a trap. Inside the edge, called the horizon, every path leads further in, even light’s. This one weighs four million Suns, like the one at the centre of our galaxy.</p>
+      <p>Lower your ship towards it and watch the clock back home.</p>
+    </div>
+    <div class="step">
+      <h3>What you’re looking at</h3>
+      <p>The disc is flat, like Saturn’s rings. You can see its far side arching over the top because its light has been bent around the hole.</p>
+      <p>One side is brighter because the gas there is racing towards you. You met that effect in the town. The thin bright ring is light that went around the hole before it escaped.</p>
+    </div>
+    <div class="step">
+      <h3>Let go</h3>
+      <p>Nothing marks the horizon as you cross it. No wall, no bump. In a hole this big you wouldn’t even feel it. But from there on, the centre isn’t a place you can steer away from. It’s a moment in your future, like tomorrow.</p>
+    </div>
+  </div>
+</section>
+
+<section id="waves" class="ch" data-scene="waves" data-name="Spacetime can ring">
+  <div class="stage"></div>
+  <div class="steps">
+    <div class="step">
+      <h2>Spacetime can ring</h2>
+      <p>When two black holes circle each other they shake spacetime itself. The ripples spread at light speed, carrying off energy, so the holes spiral in faster and faster until they merge.</p>
+      <p>Choose two black holes and let them go. Press <b>Hear it</b> for the wave itself: the pitch is the real frequency.</p>
+    </div>
+    <div class="step">
+      <h3>On 14 September 2015 we heard one</h3>
+      <p>Two black holes of 36 and 29 Suns merged 1.3 billion light years away. The new hole weighed 62. The missing three Suns had become ripples.</p>
+      <p>LIGO, a pair of giant detectors in the US, has arms four kilometres long. By the time the ripples got here they stretched those arms by about 1/400 of the width of a single proton. LIGO caught it anyway.</p>
+      <p>Let’s turn it up about a hundred billion billion times, and pass it through this page.</p>
+      <button type="button" class="cta" id="wobble">Send it through the page</button>
+    </div>
+  </div>
+</section>
+
+<section id="you" class="ch end" data-scene="end" data-name="You, right now">
+  <div class="stage"></div>
+  <div class="steps">
+    <div class="step">
+      <h2>You’re doing it right now</h2>
+      <p>All of this has been going on while you read.</p>
+      <dl class="live" id="live"></dl>
+      <p id="gut"></p>
+    </div>
+    <div class="step last">
+      <h3>What it adds up to</h3>
+      <ul class="sum">
+        <li>Light has one speed, and it’s the same for everyone.</li>
+        <li>So time, length and “now” have to differ from one person to the next.</li>
+        <li>Mass is a very concentrated form of energy.</li>
+        <li>Mass and energy bend spacetime, and things follow the bends. That’s gravity.</li>
+      </ul>
+      <p>It isn’t finished. Relativity still doesn’t fit with quantum physics, the rules for very small things, and nobody knows what really happens at the centre of a black hole. Someone will have to wonder about it for ten years.</p>
+      <p><a class="cta" href="#top">Chase it again</a></p>
+      <details><summary>What’s exact here, and what isn’t</summary>
+        <p>The scenes are computed from the equations as you play, with these simplifications.</p>
+        <p>The clock, train and trip change speed instantly. In the opening and the town, brightness is toned down so your screen can show it. The bent grid shows how space curves around a star, exaggerated, and planets on it follow Newton’s law plus the first of Einstein’s corrections, also exaggerated. The eclipse stars are invented; how far they shift follows Einstein’s formula, enlarged as the slider says. The rolling axle, the beam of light in the rocket and the GPS map are illustrations with the effects turned up or simplified.</p>
+        <p>A real phone uses a fourth satellite to set its own clock, which hides much of any error that all the satellites share. The GPS map shows the raw distances.</p>
+        <p>The gravitational lens is a smooth lump of mass. The black hole doesn’t spin, and its disc is a sketch of hot gas, but the paths of light around it are exact. The pitch of the gravitational waves follows the simplest version of the formula, with a simple fade after the merger. It’s the pitch near the black holes. By the time the 2015 wave reached Earth, the expanding universe had stretched it about 8% lower.</p>
+      </details>
+      <details><summary>Sources and further reading</summary>
+        <ul class="src">
+          <li>A. Einstein, <i>Autobiographical Notes</i> (1949), on chasing a light beam at sixteen.</li>
+          <li>A. Einstein, “On the Electrodynamics of Moving Bodies” (1905) and “The Field Equations of Gravitation” (1915).</li>
+          <li>T. Alväger and others, <i>Physics Letters</i> 12, 260 (1964): light from fast-moving particles.</li>
+          <li>J. Hafele and R. Keating, <i>Science</i> 177, 166–170 (1972): atomic clocks on jets.</li>
+          <li>T. Bothwell and others, <i>Nature</i> 602, 420 (2022): time running differently across a millimetre.</li>
+          <li>F. Dyson, A. Eddington and C. Davidson, <i>Phil. Trans. R. Soc.</i> 220, 291 (1920): the 1919 eclipse.</li>
+          <li>N. Ashby, <i>Living Reviews in Relativity</i> 6, 1 (2003): relativity in GPS.</li>
+          <li>B. Abbott and others, <i>Physical Review Letters</i> 116, 061102 (2016): the first gravitational wave.</li>
+        </ul>
+      </details>
+    </div>
+  </div>
+</section>
+
+</main>
+<div id="tint" aria-hidden="true"><i></i><i></i></div>
+<noscript><p class="nogl">The scenes need JavaScript. The explanations below work without it.</p></noscript>
+<script src="js/math.js"></script>
+<script src="js/physics.js"></script>
+<script src="js/gl.js"></script>
+<script src="js/gfx.js"></script>
+<script src="js/props.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/sound.js"></script>
+<script src="js/scenes/hero.js"></script>
+<script src="js/scenes/light.js"></script>
+<script src="js/scenes/clock.js"></script>
+<script src="js/scenes/budget.js"></script>
+<script src="js/scenes/now.js"></script>
+<script src="js/scenes/tunnel.js"></script>
+<script src="js/scenes/town.js"></script>
+<script src="js/scenes/trip.js"></script>
+<script src="js/scenes/energy.js"></script>
+<script src="js/scenes/lift.js"></script>
+<script src="js/scenes/sheet.js"></script>
+<script src="js/scenes/lens.js"></script>
+<script src="js/scenes/gps.js"></script>
+<script src="js/scenes/hole.js"></script>
+<script src="js/scenes/waves.js"></script>
+<script src="js/scenes/end.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
