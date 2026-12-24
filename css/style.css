@@ -1,7 +1,7 @@
 /* One night-time palette in both themes: the subject is light, so the page is dark and each chapter is lit in its own colour. */
 :root{color-scheme:dark;--ink:#fff;--soft:rgb(255 255 255/.84);--faint:rgb(255 255 255/.66);--a:#ff5a3c;--d:#160203;--g:1;--side:max(5vw,20px);--k:1;--col:calc(400px*var(--k));--vh:100svh}
 *{box-sizing:border-box;min-width:0}
-html{scroll-padding-top:0;background:#050506;-webkit-text-size-adjust:100%}
+html{scroll-padding-top:0;background:#050506;-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
 body{margin:0;background:#050506;color:var(--ink);font:400 calc(17px*var(--k))/1.55 Archivo,"Helvetica Neue",Arial,sans-serif;font-variation-settings:"wdth" 100;overflow-x:clip;-webkit-font-smoothing:antialiased}
 #gl{position:fixed;inset:0;width:100vw;height:100lvh;display:block;z-index:0;background:#050506}
 main{position:relative;z-index:1}
@@ -35,7 +35,7 @@ button,summary,input{font:inherit;color:inherit}
 
 /* chapters: a full-screen scene that stays put while the words scroll over it */
 section{position:relative}
-.stage{position:sticky;top:0;height:var(--vh);touch-action:pan-y;user-select:none;-webkit-user-select:none;overflow:clip}
+.stage{position:sticky;top:0;height:var(--vh);touch-action:pan-y;user-select:none;-webkit-user-select:none;overflow:hidden;overflow:clip}
 .stage.grab{cursor:grab}.stage.grab:active{cursor:grabbing}
 .steps{position:relative;pointer-events:none;padding-left:var(--side);margin-top:calc(-1*var(--vh))}
 .step{min-height:var(--vh);display:flex;flex-direction:column;justify-content:center;padding:100px 0 90px;width:min(var(--col),100%)}
@@ -68,6 +68,7 @@ p .cta{margin-top:0}
 .cta:hover{box-shadow:0 0 0 6px rgb(255 255 255/.18)}
 .cta:active,.cta.on{transform:scale(.96);box-shadow:0 0 34px 8px rgb(255 255 255/.45)}
 [id=wobble]{align-self:flex-start}
+#line{display:none}
 
 /* controls live with the scene */
 .dock{position:absolute;right:var(--side);left:calc(var(--side) + var(--col) + 5vw);bottom:max(26px,env(safe-area-inset-bottom));display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:12px 22px;padding:14px 22px;border-radius:30px;background:color-mix(in srgb,var(--d) 72%,rgb(0 0 0/.72));width:max-content;max-width:calc(100% - var(--side)*2 - var(--col) - 5vw);margin:0 auto}
@@ -96,7 +97,7 @@ input[type=range]::-moz-range-thumb{width:26px;height:26px;border-radius:50%;bac
 .lab small{display:block;font-weight:500;font-size:calc(14px*var(--k));color:var(--soft)}
 .lab.big{font-size:clamp(20px,2vw,30px);font-weight:760;font-stretch:112%}
 .note{position:absolute;left:calc(var(--side) + var(--col) + 5vw);right:var(--side);bottom:calc(max(26px,env(safe-area-inset-bottom)) + var(--dh,84px) + 18px);text-align:center;font-weight:650;pointer-events:none;text-shadow:0 0 3px rgb(0 0 0/.8),0 0 10px rgb(0 0 0/.8),0 0 26px rgb(0 0 0/.8);transition:opacity .3s;font-size:calc(18px*var(--k));width:fit-content;margin-inline:auto;padding:6px 16px;border-radius:20px;background:rgb(0 0 0/.42)}.note:empty{background:none}
-@media(min-width:941px){#bar::before{content:"";position:absolute;z-index:-1;left:0;top:0;width:calc(var(--side) + var(--col));height:calc(100% + 22px);background:linear-gradient(rgb(0 0 0/.8) 60%,transparent);-webkit-mask-image:linear-gradient(90deg,#000 40%,transparent);mask-image:linear-gradient(90deg,#000 40%,transparent);opacity:var(--bf,0);transition:opacity .4s}}
+@media(min-width:941px) and (min-height:501px){#bar::before{content:"";position:absolute;z-index:-1;left:0;top:0;width:calc(var(--side) + var(--col));height:calc(100% + 22px);background:linear-gradient(rgb(0 0 0/.8) 60%,transparent);-webkit-mask-image:linear-gradient(90deg,#000 40%,transparent);mask-image:linear-gradient(90deg,#000 40%,transparent);opacity:var(--bf,0);transition:opacity .4s}}
 
 /* first screen */
 .hero{height:calc(var(--vh)*1.7)}
@@ -129,28 +130,72 @@ input[type=range]::-moz-range-thumb{width:26px;height:26px;border-radius:50%;bac
 
 @media(min-width:521px){.herotext h1{margin-bottom:.12em}}
 
-/* narrow panes and phones: the scene takes the top, the words run underneath it */
-@media(max-width:940px){
-  :root{--stage:58svh}
+/* narrow panes and phones held upright: the picture takes the top, its controls sit in a panel under it, the words run underneath */
+@media(max-width:940px) and (orientation:portrait),(max-width:940px) and (min-height:501px){
+  :root{--stage:max(60svh,min(350px,70svh))}
   #gl{z-index:1}main{z-index:auto}
   .ch{background:linear-gradient(var(--d),color-mix(in srgb,var(--d) 55%,#050506))}
-  .ch .stage{height:var(--stage);z-index:2}
+  .ch .stage{height:var(--stage);z-index:2}#gps{--stage:max(60svh,min(390px,72svh))}
   .steps{padding:0 var(--side);margin-top:0}
-  .step{width:min(100%,600px);margin:0 auto;min-height:calc(100svh - var(--stage));padding:38px 0 60px;justify-content:flex-start}
-  .step:last-child{min-height:calc(100svh - var(--stage) + 20vh);padding-bottom:100px}
-  .dock{left:12px;right:12px;bottom:10px;max-width:calc(100% - 24px);padding:8px 14px;gap:6px 14px;border-radius:24px}
-  .nums{top:66px;gap:20px;right:var(--side)}.nums>div b{font-size:25px}.nums.long>div b{font-size:calc(19px*var(--k));letter-spacing:-.03em}.nums.long{gap:14px}.nums>div span{font-size:calc(14px*var(--k));max-width:11em}
-  .btns{flex-wrap:nowrap;overflow-x:auto;justify-content:safe center;max-width:100%;scrollbar-width:none;border-radius:22px}.btns::-webkit-scrollbar{display:none}.btns button{flex:none}
-  .note{left:16px;right:16px;bottom:calc(var(--dh,84px) + 20px);font-size:calc(16px*var(--k))}
-  .lab{font-size:calc(14px*var(--k))}.lab small{font-size:calc(13px*var(--k))}
-  #bar{gap:14px;z-index:10}#hud{display:none}#spec{height:10px}
+  .step{width:min(100%,600px);margin:0 auto;min-height:calc(100svh - var(--stage));padding:28px 0 52px;justify-content:flex-start}
+  .step:last-child{min-height:calc(100svh - var(--stage) + 20vh);padding-bottom:90px}
+  .dock{left:0;right:0;bottom:0;width:auto;max-width:none;margin:0;padding:8px max(16px,calc(50% - 290px)) 10px;gap:8px 12px;border-radius:0;background:color-mix(in srgb,var(--d) 60%,#0a0a0c)}
+  .nums{left:16px;right:16px;top:max(10px,env(safe-area-inset-top))}
+  .note{left:12px;right:12px;bottom:calc(var(--dh,0px) + 8px);width:max-content;max-width:calc(100% - 24px)}
   .hero{height:150svh}.hero .stage{z-index:2;height:100svh}
   .herotext{grid-template-columns:minmax(0,1fr);gap:16px}.go{grid-row:auto;grid-column:1}
   .hint{min-height:3em}
 }
 #snd svg{display:none}#snd[aria-pressed=true] .off,#snd[aria-pressed=false] .on{display:none}
-@media(max-width:520px){#snd span{display:none}#snd svg{display:block}#snd{min-width:44px;padding:0;display:grid;place-items:center}#bar .mark{font-size:calc(16px*var(--k))}.hero h1{font-size:18.6vw;line-height:.82}.hero h1{white-space:normal}.btns button,.dock>button{padding:8px 13px}.ctl{width:auto;flex:1 1 225px}}
+@media(max-width:520px){#snd span{display:none}#snd svg{display:block}#snd{min-width:44px;padding:0;display:grid;place-items:center}#bar .mark{font-size:calc(16px*var(--k))}.hero h1{font-size:18.6vw;line-height:.82;white-space:normal}}
 @media(max-height:560px) and (min-width:941px){.step{justify-content:flex-start}.nums{top:60px}}
 @media(prefers-reduced-motion:reduce){h1,h2,h3{transform:none}#tint{display:none}*{transition:none!important}}
 
 .again{position:fixed;z-index:8;left:50%;top:40%;translate:-50% 0;margin:0}
+
+/* phones held sideways: words on the left, picture on the right, everything a size smaller */
+@media(orientation:landscape) and (max-height:500px){
+  :root{--side:max(16px,env(safe-area-inset-left));--col:min(40vw,400px)}
+  body{font-size:15.5px;line-height:1.46}h2{font-size:26px}h3{font-size:22px}.lead,.eq{font-size:17px}.eq.big{font-size:44px}
+  .step{padding:26px 0 40px;justify-content:flex-start}.step:last-child{padding-bottom:60px}.end .step:last-child{padding-bottom:50px}
+  .dock{left:calc(var(--side) + var(--col) + 2.5vw);right:max(12px,env(safe-area-inset-right));bottom:max(8px,env(safe-area-inset-bottom));width:auto;max-width:none;margin:0;padding:6px 12px 8px;gap:6px 12px;border-radius:20px}
+  .nums{top:10px;left:calc(var(--side) + var(--col) + 2.5vw);right:max(16px,env(safe-area-inset-right))}
+  .note{left:calc(var(--side) + var(--col) + 2.5vw);right:max(12px,env(safe-area-inset-right));bottom:calc(max(8px,env(safe-area-inset-bottom)) + var(--dh,0px) + 6px);width:max-content;max-width:calc(100% - var(--side) - var(--col) - 2.5vw - 12px)}
+  .hero h1{font-size:min(12.4vw,31vh)}.hero p{font-size:15px;line-height:1.4}.herotext{gap:10px 4vw;bottom:14px}.hint{font-size:13.5px}.cta{min-height:46px;padding:10px 20px}
+}
+
+/* shared by phones both ways up */
+@media(max-width:940px),(orientation:landscape) and (max-height:500px){
+  #hud{display:none}
+  #bar{gap:14px;padding-top:max(6px,env(safe-area-inset-top));padding-bottom:12px;background:linear-gradient(rgb(0 0 0/.78),rgb(0 0 0/.5) 62%,transparent);transition:transform .28s}
+  #spec{height:10px}
+  .away #bar{transform:translateY(-102%)}.away #bar:has(:focus-visible){transform:none}
+  #line{display:block;position:fixed;z-index:10;left:0;right:0;top:0;height:3px;pointer-events:none;clip-path:inset(0 100% 0 0);background:linear-gradient(90deg,#c3120a,#ff3d00 14%,#ff9a00 27%,#e8e000 38%,#35c73a 49%,#00b7c9 61%,#1f6bff 75%,#7a4bff 90%,#a07bff);opacity:0;transition:opacity .28s}.away #line{opacity:1}
+  .ctl{flex:1 1 130px;width:auto;gap:0;touch-action:pan-y}
+  .ctl .row{font-size:14px;line-height:18px;gap:8px}
+  input[type=range]{height:30px;margin:-1px 0 -3px}.speedy .track::after{top:8px}
+  .btns{flex:0 1 auto;flex-wrap:nowrap;gap:6px}
+  .btns button,.dock>button{padding:4px 13px;font-size:14px;line-height:1.12}
+  .btns button{flex:1 1 auto}
+  .pick{flex:1 1 auto;gap:0;border-radius:22px;background:rgb(255 255 255/.13)}.pick button{padding:4px 9px;background:none;white-space:normal;text-wrap:balance}.pick.many{flex-basis:100%}.pick button{min-width:42px}.pick.four button{font-size:13px;padding:4px 5px}
+  .dock>button{flex:none}
+  .nums{justify-content:space-between;gap:14px;text-align:left;transition:transform .28s}
+  .nums::before{content:"";position:absolute;z-index:-1;inset:-10px -16px -16px;background:linear-gradient(rgb(0 0 0/.4),rgb(0 0 0/.22) 60%,transparent)}
+  .nums>div b,.nums.long>div b{font-size:22px;letter-spacing:-.02em}.nums>div span{font-size:13px;line-height:1.25;max-width:none;margin:1px 0 0;white-space:nowrap}
+  html:not(.away) .nums{transform:translateY(44px)}
+  .note{font-size:15px;line-height:1.3;padding:5px 13px}
+  #menu{padding-top:64px;padding-bottom:max(24px,env(safe-area-inset-bottom));background:rgb(5 5 8/.985);align-content:start}#menu a{min-height:46px;font-size:18px}
+  .btns button:active,.dock>button:active,.ask button:active{filter:brightness(1.35)}
+  .lab{font-size:14px}.lab small{font-size:13px}
+}
+@media(max-width:350px){.pick.four button{font-size:12px;padding:4px 2px}.nums>div span{font-size:12px}.nums>div b,.nums.long>div b{font-size:19px}.btns button,.dock>button{font-size:13px;padding:4px 9px}.pick button{padding:4px 6px}}
+/* fingers: the whole control is the handle (see ui.js), and nothing stays lit after a tap */
+@media(pointer:coarse){.ctl input[type=range]{pointer-events:none}.ctl{cursor:pointer}.ctl.on input::-webkit-slider-thumb{box-shadow:0 0 0 11px rgb(255 255 255/.22)}}
+@media(hover:none){.btns button:hover:not([aria-pressed=true]),.dock>button:hover:not(.main){background:rgb(255 255 255/.15)}.pick button:hover:not([aria-pressed=true]){background:none!important}.ask button:hover:not(.yes){background:rgb(255 255 255/.14)}.cta:hover{box-shadow:none}#bar button:hover{text-decoration:none}}
+@media(orientation:landscape) and (max-height:500px){.nums::before{inset:-10px -16px -16px -60px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 90px);mask-image:linear-gradient(90deg,transparent,#000 90px)}}
+/* phones a few years old: no svh, lvh or colour mixing */
+@supports not (height:1svh){
+  :root{--vh:100vh}#gl{height:100vh}
+  @media(max-width:940px) and (orientation:portrait),(max-width:940px) and (min-height:501px){:root{--stage:max(60vh,min(350px,70vh))}#gps{--stage:max(60vh,min(390px,72vh))}.step{min-height:calc(100vh - var(--stage))}.step:last-child{min-height:calc(120vh - var(--stage))}.hero{height:150vh}.hero .stage{height:100vh}}
+}
+@supports not (color:color-mix(in srgb,red,blue)){.ch{background:var(--d)}.dock{background:rgb(9 9 12/.9)}}

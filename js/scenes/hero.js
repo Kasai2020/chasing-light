@@ -53,7 +53,8 @@ void main(){ vec3 p=aS.xyz; p.z=-mod(p.z-uZ,400.)+100.; float r=length(p); vec3 
     const b = Math.tanh(this.phi), g = Math.cosh(this.phi); this.b = b; this.z += dt * Math.min(26, 9 * Math.sinh(this.phi) + 3);
     const a = this.aim || [0, 0]; this.look[0] = damp(this.look[0], a[0] * .22, 2, dt); this.look[1] = damp(this.look[1], a[1] * .16, 2, dt);
     const txt = Fmt.pct(b); if (txt !== this.txt) { this.txt = txt; this.out.textContent = txt; }
-    if (this.used && b > .8) this.hint.classList.add('on');
+    if (this.used && b > .8) { if (this.cue) { this.cue = 0; this.hint.textContent = this.hint0; } this.hint.classList.add('on'); }
+    else if (S.small && !this.used && !this.cue && S.t > 2) { this.cue = 1; this.hint0 = this.hint.textContent; this.hint.textContent = 'Hold the button, or scroll down to begin.'; this.hint.classList.add('on'); }
     if (!App.still.matches) { // the title is standing still, so for you it shrinks along the way you're going
       const k = Math.round(400 / g) / 400; if (k !== this.k) { this.k = k; const wd = clamp(125 * Math.pow(k, .8), 62, 125); this.title.style.fontVariationSettings = '"wdth" ' + wd.toFixed(1); if (!this.w0 || this.cw !== S.cw) { this.cw = S.cw; this.title.style.transform = 'none'; this.title.style.fontVariationSettings = '"wdth" 125'; this.w0 = Math.min(this.title.offsetWidth, this.title.closest('.herotext').clientWidth); this.title.style.fontVariationSettings = '"wdth" ' + wd.toFixed(1); } this.title.style.transform = 'scaleX(' + (this.w0 * k / Math.max(1, this.title.offsetWidth)).toFixed(4) + ')'; }
     }

@@ -10,7 +10,7 @@ void main(){ float i=float(gl_VertexID%int(uN.x)), j=float(gl_VertexID/int(uN.x)
       `in vec3 vC; out vec4 o; uniform vec2 uVeil; void main(){ vec2 q=gl_PointCoord*2.-1.; float r=dot(q,q); if(r>1.) discard; float v=uVeil.y>uVeil.x?smoothstep(uVeil.x,uVeil.y,gl_FragCoord.x):1.; o=vec4(vC*(1.-r)*1.5*v,0.); }`);
   },
   init(S) {
-    const f = v => Math.round(v) + ' Suns'; this.a = S.slider({ label: 'First black hole', value: 36, min: 5, max: 80, step: 1, fmt: f, on: v => { this.m1 = v; this.calc(); } }); this.b = S.slider({ label: 'Second black hole', value: 29, min: 5, max: 80, step: 1, fmt: f, on: v => { this.m2 = v; this.calc(); } });
+    const f = v => Math.round(v) + ' Suns'; this.a = S.slider({ label: 'First black hole|First hole', value: 36, min: 5, max: 80, step: 1, fmt: f, on: v => { this.m1 = v; this.calc(); } }); this.b = S.slider({ label: 'Second black hole|Second hole', value: 29, min: 5, max: 80, step: 1, fmt: f, on: v => { this.m2 = v; this.calc(); } });
     this.go = S.button('Let them go', () => { this.release(); }, true); this.hear = S.button('Hear it', () => { Sound.set(true); this.release(); this.t = -3; }); this.n = S.nums('', ''); this.calc(); document.getElementById('wobble').addEventListener('click', () => this.wobble(S));
   },
   calc() { this.c = Phys.chirp(this.m1, this.m2); }, show(i, S) { S.only([[this.a, [0]], [this.b, [0]], [this.go, [0, 1]], [this.hear, [0, 1]]]); },

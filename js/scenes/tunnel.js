@@ -4,11 +4,11 @@ Scenes.tunnel = {
   room: Props.room('#12b4f0', -.12, { size: .13, el: .0 }), b: .5, u: 0, view: 'ground', k: -1, play: true, A: 3, L: 5,
   init(S) {
     this.sp = S.speed('Train speed', .5, v => { this.b = v; this.k = Math.min(this.k, -.35); }, .99);
-    this.vw = S.choice([['ground', 'Stand by the tunnel'], ['driver', 'Drive the train']], 'ground', v => { this.view = v; if (this.play) this.k = -1; }, 'Point of view');
-    this.mo = S.slider({ label: 'Time', value: 0, min: -1, max: 1, step: .001, fmt: v => this.play ? 'playing' : 'paused', on: (v, user) => { if (user) { this.k = v; this.play = false; this.pp.textContent = 'Play'; } } });
+    this.vw = S.choice([['ground', 'Stand by the tunnel|By the tunnel'], ['driver', 'Drive the train|Driving the train']], 'ground', v => { this.view = v; if (this.play) this.k = -1; }, 'Point of view');
+    this.vw.el.classList.add('many'); this.mo = S.slider({ label: 'Time', value: 0, min: -1, max: 1, step: .001, fmt: v => this.play ? 'playing' : 'paused', on: (v, user) => { if (user) { this.k = v; this.play = false; this.pp.textContent = 'Play'; } } });
     this.pp = S.button('Pause', () => { this.play = !this.play; this.pp.textContent = this.play ? 'Pause' : 'Play'; }, true); this.n = S.nums('train', 'tunnel');
   },
-  step(i, S) { S.only([[this.sp, [0, 1, 2]], [this.vw, [1, 2]], [this.mo, [1, 2]], [this.pp, [1, 2]]]); if (i === 0) { this.vw.set('ground'); this.play = true; } if (i > 0) { if (this.b < .8) this.sp.set(.87); if (i === 1 && !this.saw) { this.saw = 1; this.vw.set('driver'); } } },
+  step(i, S) { S.only([[this.sp, S.small ? [0] : [0, 1, 2]], [this.vw, [1, 2]], [this.mo, [1, 2]], [this.pp, [1, 2]]]); if (i === 0) { this.vw.set('ground'); this.play = true; } if (i > 0) { if (this.b < .8) this.sp.set(.87); if (i === 1 && !this.saw) { this.saw = 1; this.vw.set('driver'); } } },
   update(dt, S) {
     const goal = this.view === 'driver' ? this.b : 0; this.u = Math.abs(goal - this.u) < .002 ? goal : damp(this.u, goal, 5, dt);
     const b = this.b, g = Phys.gamma(b), fits = this.A - this.L / g, gu = Phys.gamma(this.u); this.fits = fits > 0; this.de = fits > 0 ? Math.min(.3, fits / b * .42) : 0; this.dw = fits > 0 ? fits / b - this.de : 0; // fully shut for dw either side of the middle (ground time); closing takes de, and only starts once the tail is in
@@ -19,7 +19,7 @@ Scenes.tunnel = {
   draw(S) {
     const { b, u, A, L } = this, T = this.k * this.span, w = Phys.addSpeed(b, -u), gw = Phys.gamma(w), gu = Phys.gamma(u), col = V.mul(S.hue, .6);
     const tx = w * T, cx = -u * T; // centres of train and tunnel, both pass 0 at T = 0
-    R.camera({ target: [0, 1.7, 0], yaw: -.12 + S.orbit[0], pitch: .12 + S.orbit[1], fov: 28, fit: [15.4, 6.2] }, S.frame);
+    R.camera({ target: [0, 1.7, 0], yaw: -.12 + S.orbit[0], pitch: .12 + S.orbit[1], fov: 28, fit: [S.narrow ? 13.2 : 15.4, 6.2] }, S.frame);
     const wr = X => ((X / gu + cx + 40) % (80 / gu) + 80 / gu) % (80 / gu) - 40 / gu; Props.rails(-60, 60); for (let i = 0; i < 54; i++) R.box([wr(i * 80 / 54), .012, 0], [.13 / gu, .012, 1.15], [.04, .05, .06], { r: .005 });
     // doors: shut between the same two ground moments, seen from this viewpoint
     const g2 = gu, ev = (t, x) => g2 * (t - u * x), shut = (x) => { if (!this.fits) { const q = Math.abs(ev(0, x) - T); return .32 * Math.exp(-q * q * 6); } const a = ev(-this.dw, x), c = ev(this.dw, x), e = this.de * g2; return smooth(a - e, a, T) * (1 - smooth(c, c + e, T)); };

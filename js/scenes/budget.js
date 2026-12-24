@@ -4,7 +4,7 @@ Scenes.budget = {
   room: Props.room('#ffae14', 0, { size: .13, el: .0, az: -.03 }), b: .3, turn: 0, road: 0, R: 4.4,
   init(S) {
     this.sp = S.slider({ label: 'Speed through space', value: .3, step: 'any', speedy: true, from: x => Math.sin(x * Math.PI / 2), to: v => Math.asin(v) / Math.PI * 2, fmt: v => v < 1e-9 ? 'standing still' : v >= 1 ? 'light speed' : v < 1e-5 ? Fmt.int(+(v * 1.0792528e9).toPrecision(2)) + ' km/h' : this.pc(v), on: (v, user) => { this.to = v; if (user) { this.b = v; this.name = ''; } } });
-    this.pre = S.choice([[0, 'Sitting still'], [2.5e-7 / .3, 'Jet'], [6.41e-4, 'Fastest spacecraft'], [.5, 'Half light speed'], [.9999999905, 'CERN proton'], [1, 'Light']], null, v => { this.name = v; this.to = v; this.sp.set(v, true); this.said = this.say(v); }, 'Examples');
+    this.pre = S.choice([[0, 'Sitting still|Still'], [2.5e-7 / .3, 'Jet'], [6.41e-4, 'Fastest spacecraft|Probe'], [.5, 'Half light speed|Half'], [.9999999905, 'CERN proton|Proton'], [1, 'Light']], null, v => { this.name = v; this.to = v; this.sp.set(v, true); this.said = this.say(v); }, 'Examples');
     this.n = S.nums('of light speed, on space', 'of light speed, on time'); this.to = .3;
   },
   pc: v => { if (v >= 1) return '100%'; if (v <= 0) return '0%'; if (v < .01) return +(v * 100).toPrecision(2) + '%'; if (v < .995) return (v * 100).toFixed(v < .1 ? 1 : 0) + '%'; const d = Math.max(1, Math.ceil(-Math.log10(1 - v)) - 2), k = 10 ** d; return (Math.floor(v * 100 * k + 1e-7) / k).toFixed(d) + '%'; },
@@ -30,9 +30,9 @@ Scenes.budget = {
       if (y > .02) R.box([-.13, y / 2, 0], [.075, y / 2, .075], Props.pal(1), { r: .03, emit: .3 }); if (x > .02) R.box([x / 2, -.13, 0], [x / 2, .075, .075], hue, { r: .03, emit: .5 });
       for (let i = 0; i < 14; i++) { const u = (i + .2) / 14, w = (i + .75) / 14; if (x > .1) R.line([[x * u, y, 0], [x * w, y, 0]], .02, [1.2, 1.1, .9, .6]); if (y > .1) R.line([[x, y * u, 0], [x, y * w, 0]], .02, [1.2, 1.1, .9, .6]); }
       R.push(); R.rotate([0, 0, 1], -a); R.cyl([0, Rr / 2, .1], .05, Rr / 2, [1, 1, 1], { r: .04, emit: 3.4, top: .035 }); R.pop(); R.pulse([x, y, .1], .95, 1); R.sphere([0, 0, .1], .17, Props.METAL, { metal: 1, rough: .2 });
-      S.label('t', R.world([-.3, Rr * .42, 0]), 'time', { ax: 1, dx: -6, cls: 'big' }); S.label('s', R.world([Rr * (S.narrow ? .62 : .5), S.narrow ? .1 : -.24, 0]), 'space', { ay: S.narrow ? 1 : 0, dy: S.narrow ? -2 : 4, cls: 'big' });
+      S.label('t', R.world([-.3, Rr * .42, 0]), 'time', { ax: 1, dx: -6, cls: 'big' }); S.label('s', R.world([Rr * (S.small ? .62 : .5), S.small ? .1 : -.24, 0]), 'space', { ay: S.small ? 1 : 0, dy: S.small ? -2 : 4, cls: 'big' });
     });
-    Props.dial([O[0] - 1.35, O[1] + Rr - .75, 0], .78, [[this.turn, .8, .035, V.mul(S.hue, .9)]], { few: true }); S.label('ob', [O[0] - 1.35, O[1] + Rr - .75 + (S.narrow ? .86 : -.9), 0], 'clock on board', { ay: S.narrow ? 1 : 0, dy: S.narrow ? -2 : 2 });
+    Props.dial([O[0] - 1.35, O[1] + Rr - .75, 0], .78, [[this.turn, .8, .035, V.mul(S.hue, .9)]], { few: true }); S.label('ob', [O[0] - 1.35, O[1] + Rr - .75 + (S.small ? .86 : -.9), 0], 'clock on board', { ay: S.small ? 1 : 0, dy: S.small ? -2 : 2 });
     const sx = O[0] + Rr * .5; Props.ship([sx + 1.7, .34, 1.5], .62, hue, this.b > .001 ? .25 + this.b * .8 : 0, { t: S.t, flame: [4, 3.2, 1.6] });
     for (let i = 0; i < 16; i++) { const X = ((i * 1.3 - this.road) % 20.8 + 20.8) % 20.8 - 8.4; R.box([X, .01, 1.5], [.28 * this.ct + .02, .01, .035], Props.pal(1), { r: .004, emit: .2 }); }
     R.render(this.room);

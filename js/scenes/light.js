@@ -3,12 +3,13 @@
 'use strict';
 Scenes.light = {
   room: Props.room('#ff3018', -.36, { size: .13, el: .09, az: -.04 }),
+  roomN: Props.room('#ff3018', -.5, { size: .12, el: .15, az: -.05 }), // upright phones look more along the road, so everything is bigger
   mode: 'light', v: .5, km: 50, state: 'wait', END: 10, RUNUP: .7, Y: 1.92, // Y: launch height, clear of the cab roof
   x: 0, vx: 0, run: 0, idle: 0, load: 1, fade: 0, hit: [0, 0], arrow: 0, m: 0, left: -12, right: 14, msg: '',
   init(S) {
     this.kind = S.choice([['ball', 'Balls'], ['light', 'Light']], 'light', v => { this.setMode(v, S); this.back(true); }, 'What to launch');
     const ball = () => this.mode === 'ball', k = 2.2; // town speeds run evenly along the track; light speeds are squeezed towards the top end
-    this.sp = S.slider({ label: 'Truck speed', value: .5, speedy: true,
+    this.sp = S.slider({ label: 'Truck speed|Speed', value: .5, speedy: true,
       from: x => ball() ? Math.round(x * 100) : Math.min(.999, 1 - (1 - x) ** k), to: v => ball() ? v / 100 : 1 - (1 - v) ** (1 / k),
       fmt: v => ball() ? v + ' km/h' : v < .0005 ? 'standing still' : Fmt.pct(v) + (S.short ? ' of light' : ' of light speed'),
       on: v => { if (ball()) this.km = v; else this.v = v; this.numbers(); this.back(); this.arrow = Math.max(this.arrow, .01); this.moved = 1; } });
@@ -19,7 +20,7 @@ Scenes.light = {
   },
   numbers() {
     const ball = this.mode === 'ball';
-    this.n.set(0, ball ? (40 + this.km) + ' km/h' : '299,792 km/s', ball ? 'Truck’s ball, measured from the road' : 'Truck’s flash, measured from the road'); this.n.set(1, ball ? '40 km/h' : '299,792 km/s', ball ? 'Roadside ball' : 'Roadside flash');
+    this.n.set(0, ball ? (40 + this.km) + ' km/h' : '299,792 km/s', ball ? 'Truck’s ball, measured from the road|Truck’s ball, from the road' : 'Truck’s flash, measured from the road|Truck’s flash, from the road'); this.n.set(1, ball ? '40 km/h' : '299,792 km/s', ball ? 'Roadside ball' : 'Roadside flash');
   },
   step(i, S) {
     const to = i === 0 && !this.asked ? 'ball' : i >= 1 ? 'light' : this.mode, changed = this.setMode(to);
@@ -36,6 +37,7 @@ Scenes.light = {
     if (this.x - 3.8 > this.right) { this.x = this.left; this.vx = 0; } // already gone past the right edge: come round again from the left
   },
   update(dt, S) {
+    this.END = S.narrow ? 8.2 : 10;
     this.idle += dt; this.m = damp(this.m, this.mode === 'light' ? 1 : 0, 9, dt); this.hit = this.hit.map(h => Math.max(0, h - dt / 1.3));
     if (this.moved && this.state === 'go') this.moved = 0; this.arrow = damp(this.arrow, this.moved ? 1 : 0, this.moved ? 12 : 6, dt);
     if (this.state === 'back') {
@@ -56,7 +58,7 @@ Scenes.light = {
   },
   draw(S) {
     const { x: tx, Y, END } = this, col = V.mul(S.hue, .8), zt = 1.45, zr = -2.3, white = Props.pal(1), steel = { metal: 1, rough: .25 };
-    R.camera({ target: [3.4, 1.3, -.2], yaw: -.36 + S.orbit[0], pitch: .26 + S.orbit[1], fov: 28, fit: [15.2, 5.8] }, S.frame);
+    const n = S.narrow; R.camera({ target: [n ? 2.55 : 3.4, 1.3, -.2], yaw: (n ? -.5 : -.36) + S.orbit[0], pitch: .26 + S.orbit[1], fov: 28, fit: [n ? 13 : 15.2, 5.8] }, S.frame);
     // where the truck is out of sight on either side, for whatever shape the window is
     const seen = (x, z) => { const q = R.project([x, 1, z]); return q ? q[0] : 2; }, f = S.frame, edge = S.narrow ? -.02 : (f.cx + 1 - f.hx) / 2 - .06;
     for (this.right = END; this.right < 40 && seen(this.right, zt) < 1.01; this.right++); for (this.left = -4; this.left > -24 && seen(this.left + 1.5, zt) > edge; this.left--);
@@ -79,10 +81,10 @@ Scenes.light = {
     const warm = this.state === 'go' && this.run < 0 ? 1 + this.run / this.RUNUP : 0, muzzle = [[tx + .2, zt, col], [.2, zr, white]];
     for (const [x, z, c] of muzzle) { const r = .17 * this.load * (1 - this.m); if (r > .012) R.sphere([x, Y, z], r, c, { rough: .25, emit: .3 }); if (this.m > .05) { R.sphere([x - .06, Y, z], [.035, .085 * this.m, .1 * this.m], [1, 1, 1], { emit: .5 + 5 * warm * warm }); } }
     // in flight
-    const s = this.cur, t = this.run, k = this.state === 'go' ? (t > 0 ? 1 : 0) : this.fade; if (!k) { R.render(this.room); return; }
+    const s = this.cur, t = this.run, k = this.state === 'go' ? (t > 0 ? 1 : 0) : this.fade; if (!k) { R.render(n ? this.roomN : this.room); return; }
     for (const [z, v, c] of [[zt, s.a, col], [zr, s.b, white]]) { const x = v * t + .2; if (x > this.right + 4) continue; const p = [x, Y, z];
       if (s.light) { R.pulse(p, .95 * k, k); R.line([[Math.max(.2, x - 3.4), Y, z], p], .07, q => [4, 4, 4, q * q * k]); }
       else { R.sphere(p, .17 * k, c, { rough: .25, emit: .3 }); R.line([[Math.max(.2, x - v * .22), Y, z], p], .1, q => [c[0] * 1.6, c[1] * 1.6, c[2] * 1.6, q * q * .5 * k]); } }
-    R.render(this.room);
+    R.render(n ? this.roomN : this.room);
   },
 };

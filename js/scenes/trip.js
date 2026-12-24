@@ -5,9 +5,9 @@ Scenes.trip = {
   space: { glow: [.004, .016, .09], deep: [.0016, .004, .018], haze: [1, 2.2], stars: 1, shadow: false, key: [-.5, .5, .7], keyCol: [2.6, 2.6, 2.7], amb: [.07, .09, .16], fog: 0 },
   room: Props.room('#2f6bff', .35, { size: .16, el: .0, disc: 1.1 }),
   init(S) {
-    this.ds = S.choice([[4.24, 'Nearest star'], [40.7, 'TRAPPIST-1'], [26700, 'Centre of the galaxy'], [2.5e6, 'Andromeda galaxy']], 4.24, v => { this.ly = v; this.k = 0; if (v > 1000 && this.e > 1e-5) this.sp.set(1e-9); }, 'Destination');
+    this.ds = S.choice([[4.24, 'Nearest star'], [40.7, 'TRAPPIST-\u20601'], [26700, 'Centre of the galaxy|Galaxy centre'], [2.5e6, 'Andromeda galaxy|Andromeda']], 4.24, v => { this.ly = v; this.k = 0; if (v > 1000 && this.e > 1e-5) this.sp.set(1e-9); }, 'Destination');
     this.sp = S.slider({ label: 'Speed', value: .05, step: .0005, speedy: true, min: .012, max: 1, from: x => 10 ** (-12 * x), to: e => -Math.log10(e) / 12, fmt: e => e > .005 ? ((1 - e) * 100).toFixed(e > .02 ? 0 : 1) + '%' : this.nines(e), on: (e) => { this.e = e; this.k = Math.min(this.k, .05); } });
-    this.tw = S.speed('Traveller’s speed', .8, v => { this.b = v; }, .99); this.b = .8; this.pp = S.button('Play again', () => { this.climb = 0; this.done = 0; }, true); this.tg = S.toggles([['m', 'Send birthday messages', false]]);
+    this.tw = S.speed('Traveller’s speed', .8, v => { this.b = v; }, .99); this.b = .8; this.pp = S.button('Play again|Replay', () => { this.climb = 0; this.done = 0; }, true); this.tg = S.toggles([['m', 'Send birthday messages', false]]);
     this.n = S.nums('', '');
   },
   nines(e) { const n = Math.floor(-Math.log10(e) + 1e-9); return (100 - e * 100).toFixed(Math.max(1, Math.min(11, n - 1))) + '%'; },

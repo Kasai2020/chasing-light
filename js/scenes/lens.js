@@ -41,8 +41,8 @@ void main(){ float asp=uRes.x/uRes.y; vec2 q=(vUv*2.-1.-uRay.xy)*vec2(asp,1.)/uS
   },
   init(S) {
     S.box.classList.add('grab'); this.ms = S.slider({ label: 'Hidden mass', value: .3, min: .08, max: .5, step: .002, from: x => x, to: x => x, fmt: v => Fmt.big(+(Math.pow(v / .3, 2) * 1e12).toPrecision(2)) + ' Suns', on: v => { this.m = v; } });
-    this.tg = S.toggles([['s', 'Show where it is', false]]);
-    this.ks = S.slider({ label: 'Shift shown', value: 100, step: .005, from: x => 10 ** (2 * x), to: v => Math.log10(v) / 2, fmt: v => v < 1.5 ? 'true size' : 'enlarged ' + Math.round(v) + ' times', on: v => { this.k = v; } }); this.tm = S.toggles([['s', 'Mark the true places', true]]);
+    this.tg = S.toggles([['s', 'Show where it is|Show it', false]]);
+    this.ks = S.slider({ label: 'Shift shown', value: 100, step: .005, from: x => 10 ** (2 * x), to: v => Math.log10(v) / 2, fmt: v => v < 1.5 ? 'true size' : S.small ? '×' + Math.round(v) : 'enlarged ' + Math.round(v) + ' times', on: v => { this.k = v; } }); this.tm = S.toggles([['s', 'Mark the true places|True places', true]]);
   },
   step(i, S) { S.only([[this.ms, [0]], [this.tg, [0]], [this.ks, [1]], [this.tm, [1]]]); this.held = false; },
   scale: S => Math.min(S.frame.hy, S.frame.hx * S.cw / S.ch) * 1.02,

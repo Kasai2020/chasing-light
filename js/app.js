@@ -7,29 +7,32 @@ const App = (() => {
   const HUE = { top: ['#ff4a2e', '#0a0203'], light: ['#ff4427', '#1d0302'], time: ['#ff7a1a', '#1f0a01'], budget: ['#ffb81f', '#1c1100'], now: ['#1fd1a0', '#00150f'], length: ['#22bdf2', '#00121d'], see: ['#7fb2ff', '#05070d'], trip: ['#5c8bff', '#030a22'], energy: ['#8f8cff', '#07061a'], falling: ['#b48cff', '#0e0620'], curve: ['#6fa0ff', '#040a1c'], lens: ['#8fd0ff', '#04060b'], gps: ['#46c8e6', '#02101a'], hole: ['#ff9a4a', '#0a0403'], waves: ['#ff6d5c', '#180406'], you: ['#ff5134', '#1a0403'] };
   for (const S of stages) { const h = HUE[S.id]; S.el.style.setProperty('--a', h[0]); S.el.style.setProperty('--d', h[1]); S.hue = hex(h[0]); S.accent = h[0]; }
 
-  let ok = false, time = 0, last = 0, narrow = false, level = 0, acc = 0, nfr = 0, slow = 0, vis = [], frozen = false, resizeNext = false, big = 1, lost = false, place = null, size = '';
+  let ok = false, time = 0, last = 0, narrow = false, land = false, level = 0, acc = 0, nfr = 0, slow = 0, vis = [], frozen = false, resizeNext = false, big = 1, lost = false, place = null, size = '';
   const LEVELS = [1, .85, .7, .56, .45];
   try { ok = R.init(cv); } catch (e) { console.error(e); }
   if (ok) Props.setup();
   for (const S of stages) if (S.scene) { try { if (ok && S.scene.gpu) S.scene.gpu(S); S.scene.init && S.scene.init(S); } catch (e) { console.error(S.id, e); S.scene = null; } }
 
+  // Phones: held upright, the picture sits on top and the words run underneath; held sideways, words on the left, picture on the right
+  const sideways = matchMedia('(orientation:landscape) and (max-height:500px)'); let textEnd = 0, gutter = 0;
   function layout() {
-    const w = innerWidth, H = cv.clientHeight || innerHeight; narrow = w <= 940;
-    const cap = narrow ? 2 : 1.5, dpr = Math.min(devicePixelRatio || 1, cap), px = Math.sqrt(Math.min(1, 3.4e6 / (w * H * dpr * dpr)));
+    const w = innerWidth, H = cv.clientHeight || innerHeight; land = sideways.matches; narrow = w <= 940 && !land;
+    const cap = narrow || land ? 2 : 1.5, dpr = Math.min(devicePixelRatio || 1, cap), px = Math.sqrt(Math.min(1, 3.4e6 / (w * H * dpr * dpr)));
     if (ok && !lost) R.resize(w * dpr * px * LEVELS[level], H * dpr * px * LEVELS[level]);
-    big = narrow ? 1 : clamp(Math.min(w / 1700, H / 920), 1, 1.5); document.documentElement.style.setProperty('--k', big.toFixed(3)); // roomier type on big screens
-    for (const S of stages) { S.w = S.box.clientWidth; S.h = S.box.clientHeight; S.cw = w; S.ch = H; S.narrow = narrow; if (S.short !== w <= 1260) { S.short = w <= 1260; (S.sliders || []).forEach(f => f()); } if (S._dock) { S.dockH = S._dock.offsetHeight; S.box.style.setProperty('--dh', S.dockH + 'px'); } }
-    if (size && size !== w + 'x' + H && place) { const e = place.e, b = e.getBoundingClientRect(); scrollBy({ top: b.top + b.height * place.k - middle(), behavior: 'instant' }); page.y = scrollY; } size = w + 'x' + H; // same words on screen after the window changes shape
+    big = narrow || land ? 1 : clamp(Math.min(w / 1700, H / 920), 1, 1.5); document.documentElement.style.setProperty('--k', big.toFixed(3)); // roomier type on big screens
+    for (const S of stages) { S.w = S.box.clientWidth; S.h = S.box.clientHeight; S.cw = w; S.ch = H; S.narrow = narrow; S.land = land; if (S.short !== w <= 1260 || S.small !== (narrow || land)) { S.short = w <= 1260; S.small = narrow || land; S.words(); S.noteH = 0; } if (S._dock) { S.dockH = S._dock.offsetHeight; S.box.style.setProperty('--dh', S.dockH + 'px'); } }
+    if (size && size !== w + 'x' + H && place) { const e = place.e, b = e.getBoundingClientRect(); scrollBy({ top: b.top + b.height * place.k - middle(), behavior: 'instant' }); page.y = scrollY; } size = w + 'x' + H; if (land) { const a = stages[1].steps[0].getBoundingClientRect(); textEnd = a.right; gutter = Math.max(12, w - stages[1]._dock.getBoundingClientRect().right); } // same words on screen after the window changes shape
   }
+  const edge = () => land ? textEnd : Math.max(innerWidth * .05, 20) + 400 * big; // where the text column ends
   const middle = () => narrow ? (innerHeight + (vis[0] ? vis[0].h : 0)) / 2 : innerHeight / 2;
   // Where the picture's subject should sit, in the canvas's -1..1 space, given the text column and the controls
   function frame(S) {
     const w = S.cw, H = S.ch, hero = S.id === 'top', side = Math.max(w * .05, 20);
     let x0, x1, y0, y1; const dockH = S._dock && !S._dock.hidden ? (S.dockH || 96) : 0;
     if (hero) { x0 = 0; x1 = w; y0 = 0; y1 = S.h * (narrow ? .62 : .74); }
-    else if (narrow) { x0 = 12; x1 = w - 12; y0 = 58; y1 = S.h - dockH - 14; }
+    else if (narrow || land) { x0 = land ? textEnd + w * .025 : 10; x1 = w - (land ? gutter : 10); y0 = S.numBox ? S.numBox[1] + 10 : 14; y1 = S.h - dockH - (land ? 18 : 8) - (S.noteH ? S.noteH + 8 : 0); }
     else { x0 = side + 400 * big + w * .035; x1 = w - side * .6; y0 = 70; y1 = S.h - dockH - 44; }
-    if (S._nums && S._nums.style.display !== 'none' && !hero) y0 = narrow ? 122 : 158; if (narrow && S.noteH && !hero) y1 -= S.noteH + 4;
+    if (S._nums && S._nums.style.display !== 'none' && !hero && !S.small) y0 = 158;
     const f = S.fr, k = S.t - (S.frT ?? -9) < .2 ? .12 : 1; S.frT = S.t; const e = S.fr = f ? [mix(f[0], y0, k), mix(f[1], y1, k)] : [y0, y1]; y0 = e[0]; y1 = e[1]; const o = S.top; return { cx: (x0 + x1) / w - 1, hx: (x1 - x0) / w, cy: 1 - (y0 + y1 + 2 * o) / H, hy: (y1 - y0) / H };
   }
 
@@ -62,8 +65,9 @@ const App = (() => {
     const raw = (now - last) / 1000 || .016; last = now; if (raw > .24) acc = nfr = slow = 0; run(Math.min(.05, raw)); // a hidden or covered window gets very few frames: that's no reason to lower the quality
   }
   function run(dt) {
+    began = performance.now();
     if (resizeNext) { resizeNext = false; layout(); } // resizing wipes the canvas, so only ever do it right before drawing
-    time += dt; relativity(dt); visible(); here();
+    time += dt; relativity(dt); visible(); here(); if (narrow || land) tuck();
     if (!ok) { const S = vis.find(S => S.id === 'you'); if (S) S.scene.update(dt, S); }
     if (!ok || lost) return;
     if (!R.progReady('post') || !R.progReady('mesh')) return;
@@ -71,33 +75,44 @@ const App = (() => {
     for (const S of vis) {
       S.t += dt; for (const i of [0, 1]) { S.orbit[i] = damp(S.orbit[i], S.orbitTo[i], 9, dt); if (!S.dragging) S.orbitTo[i] = damp(S.orbitTo[i], 0, .5, dt); }
       if (S.scene.needs && !S.scene.needs.every(R.progReady)) continue;
-      R.setRegion(1 - S.y1 / S.ch, 1 - S.y0 / S.ch); S.frame = frame(S); if (narrow || S.id === 'top') R.veil(0, 0); else { const q = Math.max(S.cw * .05, 20) + 400 * big; R.veil((q - 40) / S.cw, (q + S.cw * .06) / S.cw); }
+      R.setRegion(1 - S.y1 / S.ch, 1 - S.y0 / S.ch); S.frame = frame(S); if (narrow || S.id === 'top') R.veil(0, 0); else { const q = edge(); R.veil((q - 40) / S.cw, (q + S.cw * .06) / S.cw); }
       try { S.scene.update && S.scene.update(dt, S); S.scene.draw(S); } catch (e) { if (!S.err) { S.err = 1; console.error(S.id, e); } }
       S.sweep();
     }
     if (vis.length > 1) { cut = 1 - vis[1].y0 / vis[1].ch; cutOn = smooth(0, .03, cut) * smooth(1, .97, cut); }
     const top = vis[0], fl = vis.map(S => S.flash).find(f => f && f[3] > .003) || [0, 0, 0, 0];
-    const hero = vis.find(S => S.id === 'top'), sc = narrow ? [0, 0, 1, hero ? .55 : 0] : [...((vis[0] && vis[0].scene.scrim) || [.78, .02, Math.min(.66, (540 + innerWidth * .1) / innerWidth)]), hero ? .6 * smooth(.2, 1, hero.y1 / hero.ch) : 0];
+    const hero = vis.find(S => S.id === 'top'), sc = narrow ? [0, 0, 1, hero ? .55 : 0] : [...(land ? [.93, textEnd / innerWidth * .9, textEnd / innerWidth + .07] : (vis[0] && vis[0].scene.scrim) || [.78, .02, Math.min(.66, (540 + innerWidth * .1) / innerWidth)]), hero ? .6 * smooth(.2, 1, hero.y1 / hero.ch) : 0];
     if (hero && !narrow) sc[0] *= 1 - hero.y1 / hero.ch;
     R.end({ uCut: cut, uCutOn: cutOn, uScrim: sc, uFlash: fl, uBloom: .04 });
     if (narrow) { const b = Math.max(...vis.map(S => Math.min(S.ch, S.top + S.h)), 0); cv.style.clipPath = 'inset(0 0 ' + Math.max(0, cv.clientHeight - b) + 'px 0)'; } else if (cv.style.clipPath) cv.style.clipPath = '';
-    if (!narrow && (App.tick = (App.tick || 0) + 1) % 8 === 0) { // darken the header's left end only while text is passing under it
+    if (!narrow && !land && (App.tick = (App.tick || 0) + 1) % 8 === 0) { // darken the header's left end only while text is passing under it
       const under = vis.some(S => S.steps.some(e => { const a = e.firstElementChild, b = e.lastElementChild; return a && a.getBoundingClientRect().top < 64 && b.getBoundingClientRect().bottom > 8; })); if (under !== App.under) { App.under = under; document.getElementById('bar').style.setProperty('--bf', under ? 1 : 0); } }
     adapt(dt);
   }
+  // On phones the header tucks away while you read on, and comes back when you scroll up
+  let ty = 0, upBy = 0; const setAway = v => { if (v !== App.away) { App.away = v; root.classList.toggle('away', v); } };
+  function tuck() {
+    const y = scrollY, d = y - ty; ty = y; if (!menu.hidden || y < innerHeight * .5) { upBy = 0; setAway(false); return; }
+    if (d > 0 || Math.abs(d) > innerHeight) { upBy = 0; if (d > 1 || Math.abs(d) > innerHeight) setAway(true); } else if (d < 0 && (upBy -= d) > 50) setAway(false);
+  }
+  let probe = false, trust = 0, began = 0;
   function adapt(dt) { // trade sharpness for smoothness when the machine can't keep up
+    if (probe) { // slow frames can also mean a phone saving power by drawing less often: time one frame's real work before blurring anything
+      R.gl.readPixels(0, 0, 1, 1, R.gl.RGBA, R.gl.UNSIGNED_BYTE, new Uint8Array(4)); if (performance.now() - began < 13) trust = 10; else { level++; resizeNext = true; } probe = false; acc = nfr = slow = 0; return;
+    }
     acc += dt; nfr++; if (acc < 1) return; const ms = acc / nfr * 1000; acc = nfr = 0;
-    if (ms > 21 && level < LEVELS.length - 1) { if (++slow > 1) { level++; slow = 0; resizeNext = true; } } else { slow = 0; if (ms < 17.2 && level > 0 && (App.calm = (App.calm || 0) + 1) > 12) { level--; App.calm = 0; resizeNext = true; } }
+    if (ms > 21 && level < LEVELS.length - 1) { if (trust > 0) trust--; else if (++slow > 1) probe = true; }
+    else { slow = 0; if (ms < 17.2 && level > 0 && (App.calm = (App.calm || 0) + 1) > 12) { level--; App.calm = 0; resizeNext = true; } }
   }
 
   // ---- navigation
-  const spec = $('#spec'), menu = $('#menu'), hereEl = $('#here'), chapters = stages.filter(S => S.id !== 'top'); let marks = [];
+  const line = $('#line'), spec = $('#spec'), menu = $('#menu'), hereEl = $('#here'), chapters = stages.filter(S => S.id !== 'top'); let marks = [];
   chapters.forEach((S, i) => { const x = (i + .7) / (chapters.length + .4) * 100, a = document.createElement('a'); a.href = '#' + S.id; a.style.left = x + '%'; a.tabIndex = -1; a.title = S.name; spec.append(a); marks.push(x); const m = document.createElement('a'); m.href = '#' + S.id; m.textContent = S.name; m.style.setProperty('--c', S.accent); menu.append(m); });
   let curId = '';
   function here() {
     const mid = scrollY + innerHeight * .5; let x = 0; const tops = chapters.map(S => S.el.offsetTop); let i = tops.findIndex(t => t > mid); if (i < 0) i = tops.length;
     const a = i ? marks[i - 1] : 0, b = i < marks.length ? marks[i] : 100, t0 = i ? tops[i - 1] : 0, t1 = i < tops.length ? tops[i] : root.scrollHeight; x = mix(a, b, clamp((mid - t0) / (t1 - t0)));
-    hereEl.style.left = x + '%'; const id = i ? chapters[i - 1].id : ''; if (id !== curId) { curId = id; root.style.setProperty('--a', i ? chapters[i - 1].accent : HUE.top[0]); [...menu.children].forEach((m, k) => m.setAttribute('aria-current', k === i - 1)); }
+    hereEl.style.left = x + '%'; if (narrow || land) line.style.clipPath = 'inset(0 ' + (100 - x).toFixed(2) + '% 0 0)'; const id = i ? chapters[i - 1].id : ''; if (id !== curId) { curId = id; root.style.setProperty('--a', i ? chapters[i - 1].accent : HUE.top[0]); [...menu.children].forEach((m, k) => m.setAttribute('aria-current', k === i - 1)); }
   }
   const setMenu = v => { menu.hidden = !v; $('#menuBtn').setAttribute('aria-expanded', v); $('#menuBtn').textContent = v ? 'Close' : 'Chapters'; if (v) menu.querySelector('a').focus({ preventScroll: true }); };
   $('#menuBtn').addEventListener('click', () => setMenu(menu.hidden)); menu.addEventListener('click', e => { if (e.target.closest('a')) setMenu(false); }); addEventListener('keydown', e => { if (e.key === 'Escape' && !menu.hidden) { setMenu(false); $('#menuBtn').focus(); } });
@@ -125,5 +140,5 @@ const App = (() => {
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { layout(); for (const S of stages) S.labs.forEach(L => { L.vis = undefined; }); });
   requestAnimationFrame(t => { last = t; tick(t); });
   if (!ok) { document.body.classList.add('flat'); const n = document.createElement('p'); n.className = 'nogl'; n.textContent = 'This browser can’t draw the 3D scenes, which need WebGL 2. The explanations below still work without them.'; $('#top .herotext').prepend(n); }
-  return { stages, page, gut, run, layout, still, set frozen(v) { frozen = v; }, get level() { return level; }, set level(v) { level = v; layout(); }, get narrow() { return narrow; }, get: id => stages.find(S => S.id === id) };
+  return { stages, page, gut, run, layout, still, set frozen(v) { frozen = v; }, get level() { return level; }, set level(v) { level = v; layout(); }, get narrow() { return narrow; }, get land() { return land; }, get: id => stages.find(S => S.id === id) };
 })();

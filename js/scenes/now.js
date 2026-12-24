@@ -3,9 +3,9 @@
 Scenes.now = {
   room: Props.room('#10c890', -.1, { size: .13, el: .0 }), V: .6, L: 4, u: .6, view: 'train', t: -2.4, tilt: .5, s: -1.6,
   init(S) {
-    this.vw = S.choice([['train', 'Ride the train'], ['platform', 'Stand on the platform']], 'train', v => { this.view = v; this.t = -2; this.told = 0; }, 'Point of view');
-    this.go = S.button('Play again', () => { this.t = -2; this.told = 0; }, true);
-    this.sp = S.slider({ label: 'Train passes you at', value: .5, min: -.9, max: .9, step: .01, fmt: v => Math.abs(v) < .005 ? 'you’re on board' : Fmt.pct(Math.abs(v)) + (v > 0 ? ' of light →' : ' of light ←'), on: v => { this.tilt = v; } });
+    this.vw = S.choice([['train', 'Ride the train|On the train'], ['platform', 'Stand on the platform|On the platform']], 'train', v => { this.view = v; this.t = -2; this.told = 0; }, 'Point of view');
+    this.go = S.button('Play again|Replay', () => { this.t = -2; this.told = 0; }, true);
+    this.sp = S.slider({ label: 'Train passes you at|Train passes at', value: .5, min: -.9, max: .9, step: .01, fmt: v => Math.abs(v) < .005 ? 'you’re on board' : Fmt.pct(Math.abs(v)) + (v > 0 ? ' of light →' : ' of light ←'), on: v => { this.tilt = v; } });
   },
   step(i, S) { S.only([[this.vw, [0, 1]], [this.go, [0, 1]], [this.sp, [2]]]); if (i === 0 && !this.asked) this.vw.set('train'); if (i === 1 && this.view === 'train') this.vw.set('platform'); S.note(''); },
   answered() { this.asked = true; this.vw.set('platform'); },
@@ -23,7 +23,7 @@ Scenes.now = {
   draw(S) { S.step === 2 ? this.loaf(S) : this.train(S); },
   train(S) {
     const w = this.w, g = Phys.gamma(w), t = this.t, x0 = w * t, col = V.mul(S.hue, .55), pu = -this.u, pg = Phys.gamma(this.u);
-    R.camera({ target: [w * 2.6, 1.55, 0], yaw: -.1 + S.orbit[0], pitch: .13 + S.orbit[1], fov: 28, fit: [13.4 , 5.6] }, S.frame);
+    R.camera({ target: [w * 2.6, 1.55, 0], yaw: -.1 + S.orbit[0], pitch: .13 + S.orbit[1], fov: 28, fit: [S.narrow ? 10 + 2.6 * Math.min(1, Math.abs(w) / .5) : 13.4, 5.6] }, S.frame);
     // platform world: rails, lamp posts, person; all moving left at the viewer's own speed
     const px = pu * t, wrap = X => ((X / pg + px + 30) % (60 / pg) + 60 / pg) % (60 / pg) - 30 / pg;
     Props.rails(-40, 40, 0); for (let i = 0; i < 40; i++) R.box([wrap(i * 1.5), .012, 0], [.13 / pg, .012, 1.15], [.05, .06, .055], { r: .005 });
